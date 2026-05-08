@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JV-60FPS Engine</title>
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --card: #1a1a1a;
+            --accent: #25F4EE; /* TikTok Teal */
+            --secondary: #FE2C55; /* TikTok Red */
+            --text: #ffffff;
+            --text-dim: #888;
+        }
+
+        body {
+            width: 350px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            border-bottom: 1px solid #333;
+            background: #111;
+        }
+        .nav-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-dim);
+            transition: 0.3s;
+        }
+        .nav-tab.active {
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+            background: rgba(37, 244, 238, 0.05);
+        }
+
+        /* Pages */
+        .page { display: none; padding: 15px; }
+        .page.active { display: block; }
+
+        /* Master Toggle Switch */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 10px;
+        }
+        #masterLabel { font-weight: bold; font-size: 14px; }
+        #masterLabel.active { color: var(--accent); }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px; width: 18px;
+            left: 4px; bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* Upload Area */
+        .upload-card {
+            border: 2px dashed #444;
+            border-radius: 12px;
+            padding: 30px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+        .upload-card:hover { border-color: var(--accent); }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .stat-box {
+            background: var(--card);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+        .stat-label { color: var(--text-dim); display: block; margin-bottom: 4px; }
+        .stat-value { font-family: monospace; color: var(--accent); }
+
+        /* Terminal Console */
+        .console {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 6px;
+            height: 120px;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            overflow-y: auto;
+            color: #0f0;
+            line-height: 1.4;
+        }
+        .hl { color: var(--accent); }
+        .suc { color: #2ecc71; }
+        .err { color: var(--secondary); }
+        
+        .bp-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 13px;
+            background: #0f0;
+            margin-left: 2px;
+            animation: blink 0.8s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Button */
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #444;
+            background: #222;
+            color: #666;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: not-allowed;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+        .btn.ready {
+            background: linear-gradient(90deg, rgba(37,244,238,0.1), rgba(37,244,238,0.05));
+            border-color: var(--accent);
+            color: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(37,244,238,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="nav">
+        <div class="nav-tab active" data-page="1">SYSTEM</div>
+        <div class="nav-tab" data-page="2">ENGINE</div>
+    </div>
+
+    <div id="page-1" class="page active">
+        <div class="toggle-container">
+            <div>
+                <div style="font-size: 10px; color: var(--text-dim);">SYSTEM STATUS</div>
+                <span id="masterLabel">DISABLED</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="masterSwitch">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <p style="font-size: 11px; color: var(--text-dim); text-align: center; margin-top: 20px;">
+            V.1.0.4 - Secure Connection Active
+        </p>
+    </div>
+
+    <div id="page-2" class="page">
+        <div class="upload-card" id="uploadCard">
+            <div id="uploadText">Drop Video or Click to Load</div>
+            <input type="file" id="bypassFileInput" accept="video/mp4" style="display: none;">
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-box">
+                <span class="stat-label">RESOLUTION</span>
+                <span class="stat-value" id="b-res">---</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">FILE SIZE</span>
+                <span class="stat-value" id="b-size">---</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">BITRATE</span>
+                <span class="stat-value" id="b-bitrate">---</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-label">DETECTED FPS</span>
+                <span class="stat-value" id="b-fps">---</span>
+            </div>
+        </div>
+
+        <div class="console" id="b-console">
+            <span class="hl">System ready.</span> Awaiting file input...
+        </div>
+
+        <button id="startBypassBtn" class="btn" disabled>INITIALIZE CALIBRATION</button>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
